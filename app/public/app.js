@@ -79,10 +79,11 @@ const views = {
       ${seatsBlock()}
       <a class="btn" href="#/join">احجز مقعدك المجاني ⭐</a>
     </section>`}
+    <section class="sec"><div class="sec-h"><h2>🆕 هدية آخر فيديو</h2><a href="#/gifts">كل الهدايا ←</a></div>${giftItem(C.gifts[0])}</section>
     <section class="sec"><div class="sec-h"><h2>نصيحة اليوم</h2><a href="#/tips">الكل ←</a></div>${tipCard(tip)}</section>
     <section class="sec"><div class="sec-h"><h2>آخر المنشورات</h2></div><div class="row">${C.posts.map(postCard).join('')}</div></section>
     <section class="sec"><div class="sec-h"><h2>وصفات بروتين</h2></div><div class="list">${C.recipes.map(recipeItem).join('')}</div></section>
-    <section class="sec"><div class="sec-h"><h2>الهدايا 🎁</h2><a href="#/gifts">الكل ←</a></div><div class="list">${C.gifts.slice(0, 3).map(giftItem).join('')}</div></section>
+    <section class="sec"><div class="sec-h"><h2>الهدايا 🎁</h2><a href="#/gifts">الكل ←</a></div><div class="list">${C.gifts.slice(1, 4).map(giftItem).join('')}</div></section>
     <section class="sec"><a class="card item" href="#/log" style="text-decoration:none"><span class="emo">📝</span><div><h3>سجّل أكلك وتمرينك</h3><p class="muted" style="font-size:14px">السعرات والبروتين والجري بمكان واحد. قريباً، ومجاناً لأول 1000.</p></div><span>←</span></a></section>`;
   },
 
@@ -120,6 +121,7 @@ const views = {
     <h1 style="margin-top:8px">${esc(p.title)}</h1><p style="margin-top:8px">${esc(p.text)}</p>
     ${p.src ? `<p class="study">${esc(p.src)}</p>` : ''}
     <div class="actions">${saveBtn(p.id)}${shareBtn(p.title)}</div>
+    ${p.gift ? `<a class="btn" href="#/gift/${p.gift}" style="margin-top:12px">🎁 البرنامج كامل مع خطة 4 أسابيع</a>` : ''}
     <div class="pages">${imgs}</div></div>`;
   },
 

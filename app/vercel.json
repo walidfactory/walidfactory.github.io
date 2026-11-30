@@ -1,7 +1,59 @@
 {
   "outputDirectory": "public",
   "headers": [
-    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }, { "key": "Service-Worker-Allowed", "value": "/" }] },
-    { "source": "/api/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/qafz",
+      "destination": "/#/gift/barnamaj-alqafz-10min",
+      "permanent": false
+    },
+    {
+      "source": "/protein",
+      "destination": "/#/gift/jadwal-protein-112g",
+      "permanent": false
+    },
+    {
+      "source": "/mashi",
+      "destination": "/#/gift/khutat-almashi-7000",
+      "permanent": false
+    },
+    {
+      "source": "/creatine",
+      "destination": "/#/gift/creatine-safha",
+      "permanent": false
+    },
+    {
+      "source": "/hadid",
+      "destination": "/#/gift/barnamaj-alhadid-2ayam",
+      "permanent": false
+    },
+    {
+      "source": "/alyaf",
+      "destination": "/#/gift/alyaf-27g",
+      "permanent": false
+    }
   ]
 }
