@@ -26,6 +26,11 @@
   ],
   "redirects": [
     {
+      "source": "/timer",
+      "destination": "/#/timer",
+      "permanent": false
+    },
+    {
       "source": "/qafz",
       "destination": "/#/gift/barnamaj-alqafz-10min",
       "permanent": false
