@@ -8,12 +8,12 @@ window.WFTimer = (() => {
   /* ---------- text ---------- */
   const T = {
     ar: {
-      title: 'مؤقت الجري ⏱️', sub: 'انترفال على المشاية بروحك أو مع ربعك. كل الجوالات تصفّر بنفس اللحظة.',
+      title: 'مؤقِّت الجري ⏱️', sub: 'انترفال على المشاية بروحك أو مع ربعك. كل الجوالات تصفّر بنفس اللحظة.',
       lang: 'English', mode: 'طريقة التمرين', solo: 'بروحي', group: 'مع ربعي',
-      warmup: 'إحماء', work: 'جري', rest: 'راحة', cooldown: 'تهدئة', done: 'خلصت 🎉', ready: 'جاهز', paused: 'موقّف', waiting: 'ننتظر القائد يبدأ',
+      countdown: 'استعد', warmup: 'إحماء', work: 'جري', rest: 'راحة', cooldown: 'تهدئة', done: 'خلصت 🎉', ready: 'جاهز', paused: 'موقّف', waiting: 'ننتظر القائد يبدأ',
       start: '▶️ ابدأ', pause: '⏸️ وقّف', resume: '▶️ كمّل', again: '↺ من جديد', reset: 'إعادة',
-      interval: 'الجولة', total: 'المدة كاملة', program: 'البرنامج', custom: '✏️ خاص', tabata: 'تاباتا', customize: 'سوّ برنامجك',
-      fWarm: 'إحماء (دقايق)', fWork: 'جري (ثواني)', fRest: 'راحة (ثواني)', fReps: 'كم جولة', fCool: 'تهدئة (دقايق)', saveUse: 'احفظ واستخدمه',
+      interval: 'الجولة', total: 'المدة كاملة', program: 'البرنامج', custom: '✏️ خاص', tabata: 'تاباتا', threshold: 'عتبة 4×6د', warmToggle: 'إحماء ١٠ دقايق قبل التمرين', customize: 'سوّ برنامجك',
+      fWork: 'جري (ثواني)', fRest: 'راحة (ثواني)', fReps: 'كم جولة', fCool: 'تهدئة (دقايق)', saveUse: 'احفظ واستخدمه', savedHere: 'برنامجك ينحفظ على هالجوال.', lockTitle: '🔒 للأعضاء بس', lockText: 'سوّ برنامجك الخاص واحفظه. التسجيل ببلاش وياخذ دقيقة.', lockBtn: 'سجّل ببلاش ⭐', doneTitle: 'عاش! خلصت التمرين 💪', doneText: 'سجّل ببلاش وسوّ برامجك الخاصة وافتح كل الهدايا.',
       resetToChange: 'اضغط «إعادة» عشان تغيّر البرنامج.', m: 'د', s: 'ث',
       create: 'سوّ جلسة وأنت القائد', or: 'أو', joinLabel: 'عندك كود من صاحبك؟', join: 'ادخل',
       code: 'كود الجلسة', share: 'أرسل', leader: 'أنت القائد 👑 تبدأ وتوقّف للكل.', follower: 'تتبع القائد. الوقت يمشي لحاله.',
@@ -27,10 +27,10 @@ window.WFTimer = (() => {
     en: {
       title: 'Interval timer ⏱️', sub: 'Treadmill intervals alone or with friends. Every phone beeps at the same moment.',
       lang: 'عربي', mode: 'Workout mode', solo: 'Solo', group: 'With friends',
-      warmup: 'Warm-up', work: 'Run', rest: 'Rest', cooldown: 'Cool-down', done: 'Done 🎉', ready: 'Ready', paused: 'Paused', waiting: 'Waiting for the leader',
+      countdown: 'Get ready', warmup: 'Warm-up', work: 'Run', rest: 'Rest', cooldown: 'Cool-down', done: 'Done 🎉', ready: 'Ready', paused: 'Paused', waiting: 'Waiting for the leader',
       start: '▶️ Start', pause: '⏸️ Pause', resume: '▶️ Resume', again: '↺ Again', reset: 'Reset',
-      interval: 'Interval', total: 'Total', program: 'Workout', custom: '✏️ Custom', tabata: 'Tabata', customize: 'Make your own',
-      fWarm: 'Warm-up (min)', fWork: 'Run (sec)', fRest: 'Rest (sec)', fReps: 'Intervals', fCool: 'Cool-down (min)', saveUse: 'Save and use',
+      interval: 'Interval', total: 'Total', program: 'Workout', custom: '✏️ Custom', tabata: 'Tabata', threshold: 'Threshold 4×6m', warmToggle: '10 min warm-up first', customize: 'Make your own',
+      fWork: 'Run (sec)', fRest: 'Rest (sec)', fReps: 'Intervals', fCool: 'Cool-down (min)', saveUse: 'Save and use', savedHere: 'Your workout is saved on this phone.', lockTitle: '🔒 Members only', lockText: 'Build and save your own workout. Signing up is free and takes a minute.', lockBtn: 'Sign up free ⭐', doneTitle: 'Well done! Workout finished 💪', doneText: 'Sign up free to build your own workouts and unlock all gifts.',
       resetToChange: 'Press Reset to change the workout.', m: 'm', s: 's',
       create: 'Start a session as leader', or: 'or', joinLabel: 'Got a code from a friend?', join: 'Join',
       code: 'Session code', share: 'Send', leader: 'You are the leader 👑 You start and pause for everyone.', follower: 'Following the leader. The clock runs by itself.',
@@ -48,39 +48,51 @@ window.WFTimer = (() => {
   const read = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } };
   const P = Object.assign({
     lang: /^ar/i.test(navigator.language || 'ar') ? 'ar' : 'en',
-    preset: 0,
-    custom: { warmup: 600, work: 120, rest: 60, reps: 6, cooldown: 300 },
+    preset: 'threshold',
+    warm: true,       // 10 min warm-up before the first interval
+    custom: { work: 120, rest: 60, reps: 6, cooldown: 300 },
     muted: false,
     group: null, // { code, token } — token only on the leader's phone
   }, read());
+  // Earlier versions stored the preset as a list position.
+  if (typeof P.preset === 'number') P.preset = ['1-1', '4x4', '90-60', '30-30', 'tabata', 'custom'][P.preset] || 'threshold';
   const save = () => { try { localStorage.setItem(LS, JSON.stringify(P)); } catch {} };
   const tr = (k) => T[P.lang][k] ?? T.en[k] ?? k;
   const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Signed-up visitors (app.js keeps them in `member`) can build their own workouts.
+  const isMember = () => typeof member !== 'undefined' && !!member;
+  const joinLink = '#/join?next=' + encodeURIComponent('/timer');
   const say = (msg) => (typeof toast === 'function' ? toast(msg) : alert(msg));
 
   /* ---------- workouts ---------- */
-  const PRESETS = [
-    { warmup: 600, work: 60, rest: 60, reps: 10, cooldown: 300 },
-    { warmup: 600, work: 240, rest: 180, reps: 4, cooldown: 300 },
-    { warmup: 600, work: 90, rest: 60, reps: 8, cooldown: 300 },
-    { warmup: 600, work: 30, rest: 30, reps: 15, cooldown: 300 },
-    { warmup: 300, work: 20, rest: 10, reps: 8, cooldown: 180, name: 'tabata' },
-  ];
-  const CUSTOM = PRESETS.length;
+  // Built-in workouts. Warm-up is added from the 10-minute switch.
+  const PRESETS = {
+    threshold: { work: 360, rest: 120, reps: 4, cooldown: 300, name: 'threshold' },
+    '1-1': { work: 60, rest: 60, reps: 10, cooldown: 300 },
+    '4x4': { work: 240, rest: 180, reps: 4, cooldown: 300 },
+    '90-60': { work: 90, rest: 60, reps: 8, cooldown: 300 },
+    '30-30': { work: 30, rest: 30, reps: 15, cooldown: 300 },
+    tabata: { work: 20, rest: 10, reps: 8, cooldown: 180, name: 'tabata' },
+  };
+  const CUSTOM = 'custom';
+  const LEAD = 10; // seconds of "get ready" before every start
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(v) || 0)));
   const clean = (p = {}) => ({
     warmup: clamp(p.warmup, 0, 1800), work: clamp(p.work, 5, 3600), rest: clamp(p.rest, 0, 3600),
     reps: clamp(p.reps, 1, 99), cooldown: clamp(p.cooldown, 0, 1800),
   });
-  const progOf = (i) => clean(i === CUSTOM ? P.custom : PRESETS[i] || PRESETS[0]);
+  const progOf = (k) => clean({ ...(k === CUSTOM ? P.custom : PRESETS[k] || PRESETS.threshold), warmup: P.warm ? 600 : 0 });
   const same = (a, b) => JSON.stringify(clean(a)) === JSON.stringify(clean(b));
-  const totalSec = (p) => p.warmup + p.reps * p.work + (p.reps - 1) * p.rest + p.cooldown;
+  const totalSec = (p) => LEAD + p.warmup + p.reps * p.work + (p.reps - 1) * p.rest + p.cooldown;
   const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const dur = (s) => (s % 60 === 0 ? `${s / 60}${tr('m')}` : `${s}${tr('s')}`);
-  const label = (p) => (p.name === 'tabata' ? tr('tabata') : `${dur(p.work)}/${dur(p.rest)} × ${p.reps}`);
+  const label = (p) => (p.name ? tr(p.name) : `${dur(p.work)}/${dur(p.rest)} × ${p.reps}`);
 
   // The phase is worked out from elapsed time only, so every phone shows the same.
   function phaseAt(p, t) {
+    const lead = LEAD * 1000;
+    if (t < lead) return { ph: 'countdown', rep: 0, left: lead - t, len: lead };
+    t -= lead;
     const w = p.warmup * 1000;
     if (t < w) return { ph: 'warmup', rep: 0, left: w - t, len: w };
     t -= w;
@@ -99,7 +111,11 @@ window.WFTimer = (() => {
   }
 
   /* ---------- state ---------- */
-  const fresh = () => ({ state: 'idle', startedAt: 0, pausedMs: 0, program: progOf(P.preset) });
+  const fresh = () => {
+    // app.js loads after this file, so `member` is only known once the page runs.
+    if (P.preset === CUSTOM && typeof member !== 'undefined' && !member) P.preset = 'threshold';
+    return { state: 'idle', startedAt: 0, pausedMs: 0, program: progOf(P.preset) };
+  };
   let S = fresh();
   let role = null;          // null = solo, 'leader' or 'follower'
   let mode = P.group ? 'group' : 'solo';
@@ -243,12 +259,13 @@ window.WFTimer = (() => {
       try { applyState(await api(leaderBody(action))); } catch { say(tr('err')); poll(); }
     }
   }
-  async function setProgram(i, custom) {
+  async function setProgram(k, custom) {
     if (role === 'follower' || S.state !== 'idle') return;
-    P.preset = i;
-    if (custom) P.custom = clean(custom);
+    if (k === CUSTOM && !isMember()) { location.hash = joinLink; return; }
+    P.preset = k;
+    if (custom) { const c = clean(custom); P.custom = { work: c.work, rest: c.rest, reps: c.reps, cooldown: c.cooldown }; }
     save();
-    S = { ...S, program: progOf(i) };
+    S = { ...S, program: progOf(k) };
     renderPanel();
     if (role === 'leader') {
       try { applyState(await api(leaderBody('program', { program: S.program }))); } catch { say(tr('err')); poll(); }
@@ -266,8 +283,8 @@ window.WFTimer = (() => {
     root.lang = P.lang;
     const idle = S.state === 'idle', follower = role === 'follower';
     const c = clean(P.custom);
-    const chips = [...PRESETS.map((p, i) => [i, label(p)]), [CUSTOM, tr('custom')]].map(([i, l]) =>
-      `<button class="chip" data-tm="preset" data-v="${i}" aria-pressed="${P.preset === i && same(progOf(i), S.program)}" ${idle ? '' : 'disabled'}><span dir="auto">${e(l)}</span></button>`).join('');
+    const chips = [...Object.entries(PRESETS).map(([k, p]) => [k, label(p)]), [CUSTOM, tr('custom') + (isMember() ? '' : ' 🔒')]].map(([k, l]) =>
+      `<button class="chip" data-tm="preset" data-v="${k}" aria-pressed="${P.preset === k && same(progOf(k), S.program)}" ${idle ? '' : 'disabled'}><span dir="auto">${e(l)}</span></button>`).join('');
 
     root.innerHTML = `
     <div class="tm-head"><h1>${tr('title')}</h1><button class="chip" data-tm="lang" lang="${P.lang === 'ar' ? 'en' : 'ar'}">${tr('lang')}</button></div>
@@ -293,6 +310,7 @@ window.WFTimer = (() => {
       <div class="tm-rep" id="tmRep"></div>
       <div class="tm-bar"><i id="tmBar"></i></div>
     </div>
+    <div class="card tm-lock" id="tmDone" hidden><h3>${tr('doneTitle')}</h3><p class="muted">${tr('doneText')}</p><a class="btn" href="${joinLink}">${tr('lockBtn')}</a></div>
     ${follower ? `<p class="tm-note">${tr('followNote')}</p>` : `<div class="tm-ctrl">
       <button class="btn" id="tmToggle" data-tm="toggle">${tr('start')}</button>
       <button class="btn ghost" data-tm="reset" ${idle ? 'disabled' : ''}>${tr('reset')}</button></div>`}
@@ -303,17 +321,18 @@ window.WFTimer = (() => {
     <p class="muted tm-hint">${tr('iphone')}</p>
     ${follower ? `<p class="tm-hint"><b>${tr('program')}:</b> <span dir="ltr">${e(label(S.program))}</span> · ${tr('total')} <b dir="ltr">${mmss(totalSec(S.program))}</b></p>` : `<section class="sec">
       <div class="sec-h"><h2>${tr('program')}</h2><span class="muted">${tr('total')} <b dir="ltr">${mmss(totalSec(S.program))}</b></span></div>
+      <label class="check tm-warm"><input type="checkbox" id="tmWarm" ${P.warm ? 'checked' : ''} ${idle ? '' : 'disabled'}><span>🔥 ${tr('warmToggle')}</span></label>
       <div class="chips">${chips}</div>
       ${idle ? '' : `<p class="muted tm-hint">${tr('resetToChange')}</p>`}
-      <details class="card tm-custom" ${P.preset === CUSTOM ? 'open' : ''}><summary>${tr('customize')}</summary>
+      ${isMember() ? `<details class="card tm-custom" ${P.preset === CUSTOM ? 'open' : ''}><summary>${tr('customize')}</summary>
         <form id="tmCustom" novalidate><div class="tm-grid">
-          <label>${tr('fWarm')}<input name="wu" type="number" inputmode="numeric" min="0" max="30" value="${Math.round(c.warmup / 60)}" dir="ltr"></label>
           <label>${tr('fWork')}<input name="wk" type="number" inputmode="numeric" min="5" max="3600" value="${c.work}" dir="ltr"></label>
           <label>${tr('fRest')}<input name="rs" type="number" inputmode="numeric" min="0" max="3600" value="${c.rest}" dir="ltr"></label>
           <label>${tr('fReps')}<input name="rp" type="number" inputmode="numeric" min="1" max="99" value="${c.reps}" dir="ltr"></label>
           <label>${tr('fCool')}<input name="cd" type="number" inputmode="numeric" min="0" max="30" value="${Math.round(c.cooldown / 60)}" dir="ltr"></label>
-        </div><button class="btn" type="submit" ${idle ? '' : 'disabled'}>${tr('saveUse')}</button></form>
-      </details></section>`}`;
+        </div><button class="btn" type="submit" ${idle ? '' : 'disabled'}>${tr('saveUse')}</button>
+        <p class="muted tm-hint">${tr('savedHere')}</p></form>
+      </details>` : `<div class="card tm-lock"><h3>${tr('lockTitle')}</h3><p class="muted">${tr('lockText')}</p><a class="btn" href="${joinLink}">${tr('lockBtn')}</a></div>`}</section>`}`;
     tick();
   }
 
@@ -338,6 +357,8 @@ window.WFTimer = (() => {
     if (face.className !== cls) face.className = cls;
     set('#tmToggle', S.state === 'running' ? (done ? tr('again') : tr('pause')) : S.state === 'paused' ? tr('resume') : tr('start'));
     if (role) set('#tmSync', Date.now() - lastSync > 6000 ? tr('offline') : tr('synced'));
+    const dn = $('#tmDone');
+    if (dn) dn.hidden = !(done && !isMember());
     const un = $('#tmUnlock');
     if (un) un.hidden = !(role === 'follower' && !P.muted && !(ac && ac.state === 'running'));
   }
@@ -352,7 +373,7 @@ window.WFTimer = (() => {
     else if (a === 'mute') { P.muted = !P.muted; save(); unlock(); renderPanel(); }
     else if (a === 'sound') { unlock(); setTimeout(() => beep(150), 50); }
     else if (a === 'mode') { mode = b.dataset.v; renderPanel(); }
-    else if (a === 'preset') setProgram(Number(b.dataset.v));
+    else if (a === 'preset') setProgram(b.dataset.v);
     else if (a === 'create') createGroup(b);
     else if (a === 'leave') leaveGroup();
     else if (a === 'share') shareCode();
@@ -364,8 +385,13 @@ window.WFTimer = (() => {
     if (f.id === 'tmCustom') {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(f));
-      setProgram(CUSTOM, { warmup: d.wu * 60, work: d.wk, rest: d.rs, reps: d.rp, cooldown: d.cd * 60 });
+      setProgram(CUSTOM, { work: d.wk, rest: d.rs, reps: d.rp, cooldown: d.cd * 60 });
     }
+  });
+  document.addEventListener('change', (ev) => {
+    if (!mounted || ev.target.id !== 'tmWarm') return;
+    P.warm = ev.target.checked; save();
+    setProgram(P.preset);
   });
   document.addEventListener('visibilitychange', () => {
     if (!mounted || document.visibilityState !== 'visible') return;
@@ -379,6 +405,7 @@ window.WFTimer = (() => {
     mount(q) {
       mounted = true;
       clearInterval(tickT);
+      if (!role && S.state === 'idle') S = fresh();
       const join = (q && q.get('join')) || '';
       if (join && (!P.group || P.group.code !== join.replace(/\D/g, ''))) {
         mode = 'group'; renderPanel(); joinGroup(join, false);

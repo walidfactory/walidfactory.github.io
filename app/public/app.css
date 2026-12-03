@@ -160,6 +160,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--gras
 .tm-sync{font-size:13px;font-weight:700}
 .tm-link{border:0;background:none;padding:0;color:var(--muted);font-weight:800;font-size:14px;text-decoration:underline;cursor:pointer;justify-self:start;min-height:32px}
 .tm-face{margin-top:14px;border-radius:28px;padding:22px 18px 20px;text-align:center;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--shadow);transition:background-color .3s}
+.tm-face.p-countdown{background:var(--lime-soft)}
 .tm-face.p-warmup{background:var(--peach-soft)}
 .tm-face.p-work{background:var(--coral-soft)}
 .tm-face.p-rest{background:var(--grass-soft)}
@@ -180,7 +181,10 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--gras
 .tm-sound{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .tm-unlock{background:var(--lime);color:var(--ink-on-lime);border-color:var(--lime)}
 .tm-hint{font-size:13px;margin-top:8px}
+.tm-warm{margin:4px 0 0;font-weight:800;font-size:15px;align-items:center}
+.tm-warm input{margin-top:0}
 .tm-custom{margin-top:12px;padding:12px 16px}
+.tm-lock{margin-top:12px;display:grid;gap:8px;text-align:center}
 .tm-custom summary{font-weight:900;cursor:pointer;min-height:32px}
 .tm-custom form{margin-top:12px}
 .tm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
