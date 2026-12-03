@@ -1,5 +1,5 @@
 // Offline support: app shell cached on install, pictures cached as they are viewed.
-const V = 'wf-v5';
+const V = 'wf-v6';
 const SHELL = ['/', '/app.css', '/app.js', '/timer.js', '/content.json', '/manifest.webmanifest', '/fonts/cairo-ar.woff2', '/fonts/cairo-latin.woff2', '/icons/icon-192.png', '/privacy.html'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

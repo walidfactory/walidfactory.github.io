@@ -13,7 +13,8 @@ window.WFTimer = (() => {
       countdown: 'استعد', warmup: 'إحماء', work: 'جري', rest: 'راحة', cooldown: 'تهدئة', done: 'خلصت 🎉', ready: 'جاهز', paused: 'موقّف', waiting: 'ننتظر القائد يبدأ',
       start: '▶️ ابدأ', pause: '⏸️ وقّف', resume: '▶️ كمّل', again: '↺ من جديد', reset: 'إعادة',
       interval: 'الجولة', total: 'المدة كاملة', program: 'البرنامج', custom: '✏️ خاص', tabata: 'تاباتا', threshold: 'عتبة 4×6د', warmToggle: 'إحماء ١٠ دقايق قبل التمرين', customize: 'سوّ برنامجك',
-      fWork: 'جري (ثواني)', fRest: 'راحة (ثواني)', fReps: 'كم جولة', fCool: 'تهدئة (دقايق)', saveUse: 'احفظ واستخدمه', savedHere: 'برنامجك ينحفظ على هالجوال.', lockTitle: '🔒 للأعضاء بس', lockText: 'سوّ برنامجك الخاص واحفظه. التسجيل ببلاش وياخذ دقيقة.', lockBtn: 'سجّل ببلاش ⭐', doneTitle: 'عاش! خلصت التمرين 💪', doneText: 'سجّل ببلاش وسوّ برامجك الخاصة وافتح كل الهدايا.',
+      fWork: 'جري (ثواني)', fRest: 'راحة (ثواني)', fReps: 'كم جولة', fCool: 'تهدئة (دقايق)', saveUse: 'احفظ واستخدمه', savedHere: 'برنامجك ينحفظ على هالجوال.', lockTitle: '🔒 للأعضاء بس', lockText: 'سوّ برنامجك الخاص واحفظه. التسجيل ببلاش وياخذ دقيقة.', lockBtn: 'سجّل ببلاش ⭐', big: '⛶ شاشة كبيرة', close: 'إغلاق', next: 'بعدها', last: 'آخر مرحلة! 🏁', back15: 'رجّع 15 ثانية', fwd15: 'قدّم 15 ثانية',
+      cheers: ['عاش يا بطل! 💪', 'خلصتها! فخور فيك 🔥', 'تمرين قوي، كفو عليك 👏', 'جسمك يشكرك اليوم 🙌', 'وحش! كمّل على كذا 🚀'], doneTitle: 'عاش! خلصت التمرين 💪', doneText: 'سجّل ببلاش وسوّ برامجك الخاصة وافتح كل الهدايا.',
       resetToChange: 'اضغط «إعادة» عشان تغيّر البرنامج.', m: 'د', s: 'ث',
       create: 'سوّ جلسة وأنت القائد', or: 'أو', joinLabel: 'عندك كود من صاحبك؟', join: 'ادخل',
       code: 'كود الجلسة', share: 'أرسل', leader: 'أنت القائد 👑 تبدأ وتوقّف للكل.', follower: 'تتبع القائد. الوقت يمشي لحاله.',
@@ -30,7 +31,8 @@ window.WFTimer = (() => {
       countdown: 'Get ready', warmup: 'Warm-up', work: 'Run', rest: 'Rest', cooldown: 'Cool-down', done: 'Done 🎉', ready: 'Ready', paused: 'Paused', waiting: 'Waiting for the leader',
       start: '▶️ Start', pause: '⏸️ Pause', resume: '▶️ Resume', again: '↺ Again', reset: 'Reset',
       interval: 'Interval', total: 'Total', program: 'Workout', custom: '✏️ Custom', tabata: 'Tabata', threshold: 'Threshold 4×6m', warmToggle: '10 min warm-up first', customize: 'Make your own',
-      fWork: 'Run (sec)', fRest: 'Rest (sec)', fReps: 'Intervals', fCool: 'Cool-down (min)', saveUse: 'Save and use', savedHere: 'Your workout is saved on this phone.', lockTitle: '🔒 Members only', lockText: 'Build and save your own workout. Signing up is free and takes a minute.', lockBtn: 'Sign up free ⭐', doneTitle: 'Well done! Workout finished 💪', doneText: 'Sign up free to build your own workouts and unlock all gifts.',
+      fWork: 'Run (sec)', fRest: 'Rest (sec)', fReps: 'Intervals', fCool: 'Cool-down (min)', saveUse: 'Save and use', savedHere: 'Your workout is saved on this phone.', lockTitle: '🔒 Members only', lockText: 'Build and save your own workout. Signing up is free and takes a minute.', lockBtn: 'Sign up free ⭐', big: '⛶ Big screen', close: 'Close', next: 'Next', last: 'Last stretch! 🏁', back15: 'Back 15 seconds', fwd15: 'Forward 15 seconds',
+      cheers: ['Great job, champion! 💪', 'You crushed it! 🔥', 'Strong session, well done 👏', 'Your body thanks you today 🙌', 'Beast mode! Keep it up 🚀'], doneTitle: 'Well done! Workout finished 💪', doneText: 'Sign up free to build your own workouts and unlock all gifts.',
       resetToChange: 'Press Reset to change the workout.', m: 'm', s: 's',
       create: 'Start a session as leader', or: 'or', joinLabel: 'Got a code from a friend?', join: 'Join',
       code: 'Session code', share: 'Send', leader: 'You are the leader 👑 You start and pause for everyone.', follower: 'Following the leader. The clock runs by itself.',
@@ -259,6 +261,30 @@ window.WFTimer = (() => {
       try { applyState(await api(leaderBody(action))); } catch { say(tr('err')); poll(); }
     }
   }
+  // Jump 15 s forward or back while running or paused (leader or solo).
+  async function seek(d) {
+    unlock();
+    if (role === 'follower' || S.state === 'idle') return;
+    const el = Math.min(totalSec(S.program) * 1000, Math.max(0, elapsed() + d));
+    S = S.state === 'running' ? { ...S, startedAt: now() - el } : { ...S, pausedMs: el };
+    resetBeeps(); tick();
+    if (role === 'leader') {
+      try { applyState(await api(leaderBody('seek', { deltaMs: d }))); resetBeeps(); } catch { say(tr('err')); poll(); }
+    }
+  }
+
+  // Big screen: the clock fills the whole screen, portrait or landscape.
+  let big = false;
+  function setBig(on) {
+    big = on;
+    document.body.classList.toggle('tm-noscroll', on);
+    try {
+      if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+      if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    } catch {}
+    renderPanel();
+  }
+
   async function setProgram(k, custom) {
     if (role === 'follower' || S.state !== 'idle') return;
     if (k === CUSTOM && !isMember()) { location.hash = joinLink; return; }
@@ -304,16 +330,20 @@ window.WFTimer = (() => {
       <p class="tm-sync muted" id="tmSync"></p>
       <button class="tm-link" data-tm="leave">${tr('leave')}</button>
     </div>` : ''}
-    <div class="tm-face p-ready" id="tmFace">
-      <div class="tm-phase" id="tmPhase"></div>
-      <div class="tm-time" id="tmTime" dir="ltr">0:00</div>
-      <div class="tm-rep" id="tmRep"></div>
-      <div class="tm-bar"><i id="tmBar"></i></div>
+    <div class="tm-face p-ready" data-face="tm-face">
+      <div class="tm-phase" data-f="phase"></div>
+      <div class="tm-time" data-f="time" dir="ltr">0:00</div>
+      <div class="tm-rep" data-f="rep"></div>
+      <div class="tm-bar"><i data-f="bar"></i></div>
     </div>
     <div class="card tm-lock" id="tmDone" hidden><h3>${tr('doneTitle')}</h3><p class="muted">${tr('doneText')}</p><a class="btn" href="${joinLink}">${tr('lockBtn')}</a></div>
-    ${follower ? `<p class="tm-note">${tr('followNote')}</p>` : `<div class="tm-ctrl">
-      <button class="btn" id="tmToggle" data-tm="toggle">${tr('start')}</button>
-      <button class="btn ghost" data-tm="reset" ${idle ? 'disabled' : ''}>${tr('reset')}</button></div>`}
+    ${follower ? `<p class="tm-note">${tr('followNote')}</p>` : `<div class="tm-ctrl" dir="ltr">
+      <button class="btn ghost" data-tm="back" aria-label="${tr('back15')}" ${idle ? 'disabled' : ''}>−15</button>
+      <button class="btn" data-tm="toggle" data-f="toggle">${tr('start')}</button>
+      <button class="btn ghost" data-tm="fwd" aria-label="${tr('fwd15')}" ${idle ? 'disabled' : ''}>+15</button></div>`}
+    <div class="tm-ctrl2${follower ? ' one' : ''}">
+      ${follower ? '' : `<button class="btn ghost" data-tm="reset" ${idle ? 'disabled' : ''}>${tr('reset')}</button>`}
+      <button class="btn ghost" data-tm="big">${tr('big')}</button></div>
     <div class="tm-sound">
       <button class="chip" data-tm="mute" aria-pressed="${!P.muted}">${P.muted ? tr('muted') : tr('soundOn')}</button>
       <button class="chip tm-unlock" id="tmUnlock" data-tm="sound" hidden>🔊 ${tr('enableSound')}</button>
@@ -332,7 +362,18 @@ window.WFTimer = (() => {
           <label>${tr('fCool')}<input name="cd" type="number" inputmode="numeric" min="0" max="30" value="${Math.round(c.cooldown / 60)}" dir="ltr"></label>
         </div><button class="btn" type="submit" ${idle ? '' : 'disabled'}>${tr('saveUse')}</button>
         <p class="muted tm-hint">${tr('savedHere')}</p></form>
-      </details>` : `<div class="card tm-lock"><h3>${tr('lockTitle')}</h3><p class="muted">${tr('lockText')}</p><a class="btn" href="${joinLink}">${tr('lockBtn')}</a></div>`}</section>`}`;
+      </details>` : `<div class="card tm-lock"><h3>${tr('lockTitle')}</h3><p class="muted">${tr('lockText')}</p><a class="btn" href="${joinLink}">${tr('lockBtn')}</a></div>`}</section>`}
+    ${big ? `<div class="tm-big p-ready" data-face="tm-big" role="dialog" aria-modal="true" aria-label="${tr('big')}">
+      <div class="tm-big-top"><span class="tm-big-phase" data-f="phase"></span><span class="tm-big-rep" data-f="rep" dir="ltr"></span>
+        <button class="tm-big-x" data-tm="big" aria-label="${tr('close')}">✕</button></div>
+      <div class="tm-big-time" data-f="time" dir="ltr">0:00</div>
+      <div class="tm-big-next" data-f="next"></div>
+      <div class="tm-bar"><i data-f="bar"></i></div>
+      ${follower ? '' : `<div class="tm-big-ctrl" dir="ltr">
+        <button data-tm="back" aria-label="${tr('back15')}" ${idle ? 'disabled' : ''}>−15</button>
+        <button class="main" data-tm="toggle" data-f="toggle">${tr('start')}</button>
+        <button data-tm="fwd" aria-label="${tr('fwd15')}" ${idle ? 'disabled' : ''}>+15</button></div>`}
+    </div>` : ''}`;
     tick();
   }
 
@@ -342,20 +383,38 @@ window.WFTimer = (() => {
     beeps(pi);
     const w = S.state === 'running' && pi.ph !== 'done';
     if (w !== wantWake) { wantWake = w; wake(w); }
-    const face = $('#tmFace');
-    if (!face) return;
+    const faces = document.querySelectorAll('#tm [data-face]');
+    if (!faces.length) return;
     const idle = S.state === 'idle', done = !idle && pi.ph === 'done';
     const ph = idle ? 'ready' : pi.ph;
-    set('#tmPhase', idle ? (role === 'follower' ? tr('waiting') : tr('ready')) : S.state === 'paused' && !done ? tr('paused') : tr(ph));
-    set('#tmTime', mmss(idle ? totalSec(S.program) : done ? 0 : Math.ceil(pi.left / 1000)));
-    set('#tmRep', idle ? tr('total') : pi.ph === 'work' || pi.ph === 'rest' ? `${tr('interval')} ${pi.rep}/${S.program.reps}` : '');
-    const bar = $('#tmBar');
+    const cheers = tr('cheers');
+    let next = '';
+    if (!idle && !done) {
+      const nx = phaseAt(S.program, el + pi.left + 1);
+      next = nx.ph === 'done' ? tr('last') : `${tr('next')}: ${tr(nx.ph)} ${mmss(Math.round(nx.len / 1000))}`;
+    }
+    const txt = {
+      phase: idle ? (role === 'follower' ? tr('waiting') : tr('ready')) : S.state === 'paused' && !done ? tr('paused') : tr(ph),
+      time: mmss(idle ? totalSec(S.program) : done ? 0 : Math.ceil(pi.left / 1000)),
+      rep: idle ? tr('total') : done ? cheers[S.startedAt % cheers.length] : pi.ph === 'work' || pi.ph === 'rest' ? `${tr('interval')} ${pi.rep}/${S.program.reps}` : '',
+      next: done ? cheers[S.startedAt % cheers.length] : next,
+      toggle: S.state === 'running' ? (done ? tr('again') : tr('pause')) : S.state === 'paused' ? tr('resume') : tr('start'),
+    };
+    // On the big screen the cheer sits under the clock, so the top line stays empty.
+    document.querySelectorAll('#tm [data-f]').forEach((n) => {
+      const k = n.dataset.f;
+      if (k === 'bar') return;
+      const v = k === 'rep' && done && n.closest('.tm-big') ? '' : txt[k] ?? '';
+      if (n.textContent !== v) n.textContent = v;
+      if (k === 'time' && n.style.getPropertyValue('--n') !== String(v.length)) n.style.setProperty('--n', v.length); // big screen sizes the digits to fit
+    });
     const pct = idle ? 0 : done ? 100 : Math.min(100, (1 - pi.left / pi.len) * 100);
-    if (bar) bar.style.width = pct.toFixed(1) + '%';
+    document.querySelectorAll('#tm [data-f=bar]').forEach((b) => { b.style.width = pct.toFixed(1) + '%'; });
     const flash = S.state === 'running' && !done && pi.left < 3000 && pi.len >= 6000;
-    const cls = `tm-face p-${ph}${flash ? ' flash' : ''}${S.state === 'paused' ? ' paused' : ''}`;
-    if (face.className !== cls) face.className = cls;
-    set('#tmToggle', S.state === 'running' ? (done ? tr('again') : tr('pause')) : S.state === 'paused' ? tr('resume') : tr('start'));
+    faces.forEach((f) => {
+      const cls = `${f.dataset.face} p-${ph}${flash ? ' flash' : ''}${S.state === 'paused' && !done ? ' paused' : ''}`;
+      if (f.className !== cls) f.className = cls;
+    });
     if (role) set('#tmSync', Date.now() - lastSync > 6000 ? tr('offline') : tr('synced'));
     const dn = $('#tmDone');
     if (dn) dn.hidden = !(done && !isMember());
@@ -369,6 +428,9 @@ window.WFTimer = (() => {
     if (!b || !mounted) return;
     const a = b.dataset.tm;
     if (a === 'toggle' || a === 'reset') control(a);
+    else if (a === 'back') seek(-15000);
+    else if (a === 'fwd') seek(15000);
+    else if (a === 'big') setBig(!big);
     else if (a === 'lang') { P.lang = P.lang === 'ar' ? 'en' : 'ar'; save(); renderPanel(); }
     else if (a === 'mute') { P.muted = !P.muted; save(); unlock(); renderPanel(); }
     else if (a === 'sound') { unlock(); setTimeout(() => beep(150), 50); }
@@ -393,6 +455,7 @@ window.WFTimer = (() => {
     P.warm = ev.target.checked; save();
     setProgram(P.preset);
   });
+  document.addEventListener('keydown', (ev) => { if (mounted && big && ev.key === 'Escape') setBig(false); });
   document.addEventListener('visibilitychange', () => {
     if (!mounted || document.visibilityState !== 'visible') return;
     poll();
@@ -418,6 +481,7 @@ window.WFTimer = (() => {
     },
     unmount() {
       if (!mounted) return;
+      if (big) setBig(false);
       mounted = false;
       clearInterval(tickT); stopPolling();
       wantWake = false; wake(false);

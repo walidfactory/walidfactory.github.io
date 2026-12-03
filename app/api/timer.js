@@ -9,12 +9,14 @@
 //   POST /api/timer { action: 'create', program }   -> session + token
 //   POST /api/timer { action: 'start' | 'pause' | 'reset', code, token }
 //   POST /api/timer { action: 'program', code, token, program }  (only when idle)
+//   POST /api/timer { action: 'seek', code, token, deltaMs }      (jump forward/back)
 //
 // Every answer carries serverNow (ms), which phones use to line up their clocks.
 import { randomInt, randomBytes, timingSafeEqual } from 'node:crypto';
 import { db, ensureSchema } from './_db.js';
 
-const ACTIONS = new Set(['create', 'start', 'pause', 'reset', 'program']);
+const ACTIONS = new Set(['create', 'start', 'pause', 'reset', 'program', 'seek']);
+const LEAD_S = 10; // "get ready" seconds before every start; must match public/timer.js
 const LIFETIME = '12 hours';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(v) || 0)));
@@ -104,6 +106,11 @@ export default async function handler(req, res) {
       state = 'paused';
     } else if (action === 'reset') {
       state = 'idle'; startedAt = 0; pausedMs = 0;
+    } else if (action === 'seek' && state !== 'idle') {
+      const d = clamp(b.deltaMs, -3600000, 3600000);
+      const total = (LEAD_S + program.warmup + program.reps * program.work + (program.reps - 1) * program.rest + program.cooldown) * 1000;
+      const el = Math.min(total, Math.max(0, (state === 'running' ? now - startedAt : pausedMs) + d));
+      if (state === 'running') startedAt = now - el; else pausedMs = el;
     } else if (action === 'program') {
       if (state !== 'idle') return res.status(409).json({ error: 'running' });
       program = cleanProgram(b.program);
