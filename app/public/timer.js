@@ -14,6 +14,7 @@ window.WFTimer = (() => {
       start: '▶️ ابدأ', pause: '⏸️ وقّف', resume: '▶️ كمّل', again: '↺ من جديد', reset: 'إعادة',
       interval: 'الجولة', total: 'المدة كاملة', program: 'البرنامج', custom: '✏️ خاص', tabata: 'تاباتا', threshold: 'عتبة 4×6د', warmToggle: 'إحماء ١٠ دقايق قبل التمرين', customize: 'سوّ برنامجك',
       fWork: 'جري (ثواني)', fRest: 'راحة (ثواني)', fReps: 'كم جولة', fCool: 'تهدئة (دقايق)', saveUse: 'احفظ واستخدمه', savedHere: 'برنامجك ينحفظ على هالجوال.', lockTitle: '🔒 للأعضاء بس', lockText: 'سوّ برنامجك الخاص واحفظه. التسجيل ببلاش وياخذ دقيقة.', lockBtn: 'سجّل ببلاش ⭐', big: '⛶ شاشة كبيرة', close: 'إغلاق', next: 'بعدها', last: 'آخر مرحلة! 🏁', back15: 'رجّع 15 ثانية', fwd15: 'قدّم 15 ثانية',
+      hrSetup: '❤️ حط عمرك وتشوف نطاق النبض بالمؤقت', hrOn: '❤️ نطاقات النبض شغّالة · أقصى نبض', hrEdit: 'عدّل', hrLocked: '🔒 نطاقات النبض بالمؤقت للأعضاء',
       cheers: ['عاش يا بطل! 💪', 'خلصتها! فخور فيك 🔥', 'تمرين قوي، كفو عليك 👏', 'جسمك يشكرك اليوم 🙌', 'وحش! كمّل على كذا 🚀'], doneTitle: 'عاش! خلصت التمرين 💪', doneText: 'سجّل ببلاش وسوّ برامجك الخاصة وافتح كل الهدايا.',
       resetToChange: 'اضغط «إعادة» عشان تغيّر البرنامج.', m: 'د', s: 'ث',
       create: 'سوّ جلسة وأنت القائد', or: 'أو', joinLabel: 'عندك كود من صاحبك؟', join: 'ادخل',
@@ -32,6 +33,7 @@ window.WFTimer = (() => {
       start: '▶️ Start', pause: '⏸️ Pause', resume: '▶️ Resume', again: '↺ Again', reset: 'Reset',
       interval: 'Interval', total: 'Total', program: 'Workout', custom: '✏️ Custom', tabata: 'Tabata', threshold: 'Threshold 4×6m', warmToggle: '10 min warm-up first', customize: 'Make your own',
       fWork: 'Run (sec)', fRest: 'Rest (sec)', fReps: 'Intervals', fCool: 'Cool-down (min)', saveUse: 'Save and use', savedHere: 'Your workout is saved on this phone.', lockTitle: '🔒 Members only', lockText: 'Build and save your own workout. Signing up is free and takes a minute.', lockBtn: 'Sign up free ⭐', big: '⛶ Big screen', close: 'Close', next: 'Next', last: 'Last stretch! 🏁', back15: 'Back 15 seconds', fwd15: 'Forward 15 seconds',
+      hrSetup: '❤️ Add your age to see heart-rate targets in the timer', hrOn: '❤️ Heart-rate targets on · max HR', hrEdit: 'edit', hrLocked: '🔒 Heart-rate targets in the timer are for members',
       cheers: ['Great job, champion! 💪', 'You crushed it! 🔥', 'Strong session, well done 👏', 'Your body thanks you today 🙌', 'Beast mode! Keep it up 🚀'], doneTitle: 'Well done! Workout finished 💪', doneText: 'Sign up free to build your own workouts and unlock all gifts.',
       resetToChange: 'Press Reset to change the workout.', m: 'm', s: 's',
       create: 'Start a session as leader', or: 'or', joinLabel: 'Got a code from a friend?', join: 'Join',
@@ -64,6 +66,34 @@ window.WFTimer = (() => {
   // Signed-up visitors (app.js keeps them in `member`) can build their own workouts.
   const isMember = () => typeof member !== 'undefined' && !!member;
   const joinLink = '#/join?next=' + encodeURIComponent('/timer');
+
+  /* ---------- heart-rate zones (set up on the #/log page, shown in the timer) ---------- */
+  // Max HR is the member's own number, or 208 − 0.7 × age (Tanaka). With a resting
+  // HR, zones are worked out on the heart-rate reserve (Karvonen).
+  function zonesFor(hr) {
+    if (!hr) return null;
+    const age = Number(hr.age) || 0, given = Number(hr.max) || 0, rest = Number(hr.rest) || 0;
+    const own = given >= 120 && given <= 230;
+    const max = own ? Math.round(given) : age >= 10 && age <= 90 ? Math.round(208 - 0.7 * age) : 0;
+    if (!max) return null;
+    const useRest = rest >= 30 && rest <= 100 && rest < max - 40;
+    const at = (pct) => Math.round(useRest ? rest + pct * (max - rest) : pct * max);
+    const cuts = [0.5, 0.6, 0.7, 0.8, 0.9, 1];
+    return { max, rest: useRest ? rest : null, own, at, zones: [1, 2, 3, 4, 5].map((n) => ({ n, lo: at(cuts[n - 1]), hi: at(cuts[n]) })) };
+  }
+  const readHr = () => { try { return JSON.parse(localStorage.getItem('wf.hr')); } catch { return null; } };
+  let hrZ = null;
+  const loadHr = () => { hrZ = isMember() ? zonesFor(readHr()) : null; };
+  // Target for the phase: long work intervals (5 min or more, like threshold 4 × 6) in Z4,
+  // shorter hard ones (4 × 4, 30/30, Tabata) in Z5, everything easy in Z1–2.
+  function hrText(pi) {
+    if (!hrZ) return '';
+    const z = hrZ;
+    if (pi.ph === 'warmup' || pi.ph === 'cooldown') return `❤️ ${z.at(0.5)}–${z.at(0.7)} · Z1–2`;
+    if (pi.ph === 'rest') return `❤️ < ${z.at(0.7)} · Z1–2`;
+    if (pi.ph === 'work') return S.program.work >= 300 ? `❤️ ${z.at(0.85)}–${z.at(0.9)} · Z4` : `❤️ ${z.at(0.9)}+ · Z5`;
+    return '';
+  }
   const say = (msg) => (typeof toast === 'function' ? toast(msg) : alert(msg));
 
   /* ---------- workouts ---------- */
@@ -333,6 +363,7 @@ window.WFTimer = (() => {
     <div class="tm-face p-ready" data-face="tm-face">
       <div class="tm-phase" data-f="phase"></div>
       <div class="tm-time" data-f="time" dir="ltr">0:00</div>
+      <div class="tm-hr" data-f="hr" dir="ltr"></div>
       <div class="tm-rep" data-f="rep"></div>
       <div class="tm-bar"><i data-f="bar"></i></div>
     </div>
@@ -349,6 +380,7 @@ window.WFTimer = (() => {
       <button class="chip tm-unlock" id="tmUnlock" data-tm="sound" hidden>🔊 ${tr('enableSound')}</button>
     </div>
     <p class="muted tm-hint">${tr('iphone')}</p>
+    <p class="tm-hint tm-hrlink">${!isMember() ? `<a href="#/join?next=${encodeURIComponent('/log')}">${tr('hrLocked')}</a>` : hrZ ? `${tr('hrOn')} <b dir="ltr">${hrZ.max}</b> · <a href="#/log">${tr('hrEdit')}</a>` : `<a href="#/log">${tr('hrSetup')}</a>`}</p>
     ${follower ? `<p class="tm-hint"><b>${tr('program')}:</b> <span dir="ltr">${e(label(S.program))}</span> · ${tr('total')} <b dir="ltr">${mmss(totalSec(S.program))}</b></p>` : `<section class="sec">
       <div class="sec-h"><h2>${tr('program')}</h2><span class="muted">${tr('total')} <b dir="ltr">${mmss(totalSec(S.program))}</b></span></div>
       <label class="check tm-warm"><input type="checkbox" id="tmWarm" ${P.warm ? 'checked' : ''} ${idle ? '' : 'disabled'}><span>🔥 ${tr('warmToggle')}</span></label>
@@ -367,6 +399,7 @@ window.WFTimer = (() => {
       <div class="tm-big-top"><span class="tm-big-phase" data-f="phase"></span><span class="tm-big-rep" data-f="rep" dir="ltr"></span>
         <button class="tm-big-x" data-tm="big" aria-label="${tr('close')}">✕</button></div>
       <div class="tm-big-time" data-f="time" dir="ltr">0:00</div>
+      <div class="tm-big-hr" data-f="hr" dir="ltr"></div>
       <div class="tm-big-next" data-f="next"></div>
       <div class="tm-bar"><i data-f="bar"></i></div>
       ${follower ? '' : `<div class="tm-big-ctrl" dir="ltr">
@@ -398,6 +431,7 @@ window.WFTimer = (() => {
       time: mmss(idle ? totalSec(S.program) : done ? 0 : Math.ceil(pi.left / 1000)),
       rep: idle ? tr('total') : done ? cheers[S.startedAt % cheers.length] : pi.ph === 'work' || pi.ph === 'rest' ? `${tr('interval')} ${pi.rep}/${S.program.reps}` : '',
       next: done ? cheers[S.startedAt % cheers.length] : next,
+      hr: idle || done ? '' : hrText(pi),
       toggle: S.state === 'running' ? (done ? tr('again') : tr('pause')) : S.state === 'paused' ? tr('resume') : tr('start'),
     };
     // On the big screen the cheer sits under the clock, so the top line stays empty.
@@ -465,10 +499,12 @@ window.WFTimer = (() => {
   /* ---------- page hooks for app.js ---------- */
   return {
     view: () => '<div class="tm" id="tm"></div>',
+    zones: zonesFor, // used by the heart-rate page in app.js
     mount(q) {
       mounted = true;
       clearInterval(tickT);
       if (!role && S.state === 'idle') S = fresh();
+      loadHr();
       const join = (q && q.get('join')) || '';
       if (join && (!P.group || P.group.code !== join.replace(/\D/g, ''))) {
         mode = 'group'; renderPanel(); joinGroup(join, false);
