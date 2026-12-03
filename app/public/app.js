@@ -83,6 +83,7 @@ const views = {
     <section class="sec"><div class="sec-h"><h2>آخر المنشورات</h2></div><div class="row">${C.posts.map(postCard).join('')}</div></section>
     <section class="sec"><div class="sec-h"><h2>وصفات بروتين</h2></div><div class="list">${C.recipes.map(recipeItem).join('')}</div></section>
     <section class="sec"><div class="sec-h"><h2>الهدايا 🎁</h2><a href="#/gifts">الكل ←</a></div><div class="list">${C.gifts.slice(0, 3).map(giftItem).join('')}</div></section>
+    <section class="sec"><a class="card item c-cardio" href="#/timer" style="text-decoration:none"><span class="emo">⏱️</span><div><h3>مؤقت الجري للمشاية</h3><p class="muted" style="font-size:14px">انترفال بروحك أو مع ربعك، وكل الجوالات تصفّر بنفس اللحظة.</p></div><span>←</span></a></section>
     <section class="sec"><a class="card item" href="#/log" style="text-decoration:none"><span class="emo">📝</span><div><h3>سجّل أكلك وتمرينك</h3><p class="muted" style="font-size:14px">السعرات والبروتين والجري بمكان واحد. قريباً، ومجاناً لأول 1000.</p></div><span>←</span></a></section>`;
   },
 
@@ -156,6 +157,10 @@ const views = {
     <div class="pages">${imgs}</div>`;
   },
 
+  async timer() {
+    return WFTimer.view();
+  },
+
   async log() {
     return `<div class="card soon" style="margin-top:12px"><div class="emo">📝</div><h1>سجّل أكلك وتمرينك</h1>
     <p class="muted" style="margin-top:6px">قاعد نبنيه الحين. أول 1000 عضو ياخذونه ببلاش لسنة كاملة.</p>
@@ -206,8 +211,10 @@ async function render() {
   const [, name = '', id] = path.split('/');
   const key = name || 'home';
   const fn = views[key] || notFound;
+  if (key !== 'timer') WFTimer.unmount();
   await loadContent();
   view.innerHTML = await fn(q, id);
+  if (key === 'timer') WFTimer.mount(q);
   const tab = { tip: 'tips', post: 'home', recipe: 'home', gift: 'gifts', join: 'me' }[key] || key;
   document.querySelectorAll('.tabs a').forEach((a) => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   window.scrollTo(0, 0);
