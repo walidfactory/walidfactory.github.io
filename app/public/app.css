@@ -173,6 +173,10 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--gras
 .paused .tm-time,.paused .tm-big-time{opacity:.45}
 .flash .tm-time,.flash .tm-big-time{animation:tmPulse .5s ease-in-out infinite alternate}
 @keyframes tmPulse{to{opacity:.35}}
+.tm-hr{font-size:22px;font-weight:1000;margin-top:2px}
+.tm-hr:empty,.tm-big-hr:empty{display:none}
+.tm-hrlink{font-weight:800}
+.tm-hrlink a{color:inherit}
 .tm-rep{font-weight:900;font-size:17px;min-height:1.7em;opacity:.85}
 .tm-bar{height:12px;border-radius:99px;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden;margin-top:10px}
 .tm-bar i{display:block;height:100%;width:0;background:currentColor;border-radius:99px;transition:width .2s linear}
@@ -189,6 +193,7 @@ body.tm-noscroll{overflow:hidden}
 .tm-big-rep{font-size:clamp(18px,5vmin,36px);font-weight:900;opacity:.9}
 .tm-big-x{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:color-mix(in srgb,currentColor 16%,transparent);color:inherit;font-size:20px;cursor:pointer}
 .tm-big-time{flex:1;min-height:0;overflow:hidden;pointer-events:none;display:grid;place-items:center;font-size:min(calc(90vw / (var(--n,5) * .56)),46vh);font-weight:1000;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.tm-big-hr{text-align:center;font-size:clamp(28px,8vmin,64px);font-weight:1000;line-height:1.1}
 .tm-big-next{text-align:center;font-size:clamp(18px,4.5vmin,34px);font-weight:900;opacity:.9;min-height:1.4em}
 .tm-big.p-done .tm-big-next{font-size:clamp(26px,7vmin,52px)}
 .tm-big .tm-bar{height:14px;margin:0;flex:none}
@@ -198,7 +203,8 @@ body.tm-noscroll{overflow:hidden}
 .tm-big-ctrl button:disabled{opacity:.4;cursor:not-allowed}
 @media (orientation:landscape){
   .tm-big{gap:6px}
-  .tm-big-time{font-size:min(calc(80vw / (var(--n,5) * .56)),48vh)}
+  .tm-big-time{font-size:min(calc(80vw / (var(--n,5) * .56)),38vh)}
+  .tm-big-hr{font-size:clamp(22px,7vmin,40px)}
   .tm-big-ctrl button{min-height:54px}
 }
 .tm-note{margin-top:12px;font-weight:800;text-align:center}
@@ -213,3 +219,15 @@ body.tm-noscroll{overflow:hidden}
 .tm-custom form{margin-top:12px}
 .tm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* heart-rate zones page */
+.hz{margin-top:12px;display:grid;gap:12px}
+.hz-form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end}
+.hz-form .btn{grid-column:1/-1}
+.hz-form input{text-align:center;font-weight:900;font-size:18px}
+.hz-list{display:grid;gap:8px}
+.hz-row{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;font-weight:800}
+.hz-row b{font-size:18px}
+.hz-row .bpm{font-size:18px;font-weight:1000;font-variant-numeric:tabular-nums}
+.hz-row small{display:block;font-weight:700;opacity:.8;font-size:12px}
+.hz-z1{background:#E7F5FF;color:#1F2328}.hz-z2{background:#D3F9D8;color:#1F2328}.hz-z3{background:#FFF3BF;color:#1F2328}.hz-z4{background:#FFD8A8;color:#1F2328}.hz-z5{background:#FFC9C9;color:#1F2328}

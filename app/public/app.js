@@ -164,7 +164,11 @@ const views = {
   },
 
   async log() {
-    return `<div class="card soon" style="margin-top:12px"><div class="emo">📝</div><h1>سجّل أكلك وتمرينك</h1>
+    return `<h1 style="margin-top:8px">سجّل ❤️</h1>
+    ${member ? hrSection() : `<div class="card hz"><h2>🔒 نطاقات النبض للأعضاء</h2>
+      <p class="muted">احسب نطاقات نبضك من عمرك، وشوفها بالمؤقت وأنت تجري: العتبة، الانترفال القوي، والراحة.</p>
+      <a class="btn" href="#/join?next=${encodeURIComponent('/log')}">سجّل ببلاش وافتحها ⭐</a></div>`}
+    <div class="card soon" style="margin-top:16px"><div class="emo">📝</div><h2>سجّل أكلك وتمرينك</h2>
     <p class="muted" style="margin-top:6px">قاعد نبنيه الحين. أول 1000 عضو ياخذونه ببلاش لسنة كاملة.</p>
     <ul><li>🍳 سجّل وجباتك وشوف السعرات والبروتين</li><li>🏃 سجّل الجري والمشي والحديد</li><li>🎯 هدف بروتين محسوب على وزنك</li><li>🔥 تحدي الشتاء: 7,000 خطوة باليوم</li></ul>
     ${member ? `<p style="margin-top:16px;font-weight:800">أنت مسجّل ✅ بنبلغك على إيميلك أول ما ينزل.</p>` : `<a class="btn" href="#/join" style="margin-top:16px">احجز مقعدك المجاني ⭐</a>`}</div>`;
@@ -203,6 +207,52 @@ const views = {
   },
 };
 
+/* ---------- heart-rate zones (members) ---------- */
+const HZ = [
+  ['خفيف جداً', 'إحماء وتهدئة'],
+  ['هادئ', 'جري سهل وأساس اللياقة'],
+  ['متوسط', 'جري ثابت'],
+  ['عتبة', 'تمرين العتبة مثل 4×6 دقايق'],
+  ['أقصى', 'انترفال قوي مثل 4×4 و30/30'],
+];
+function hrSection() {
+  const hr = store.get('hr', null) || {};
+  const z = WFTimer.zones(hr);
+  const val = (v) => (v ? esc(String(v)) : '');
+  return `<div class="card hz"><h2>نطاقات النبض</h2>
+    <p class="muted">حط عمرك ونحسب لك نطاقاتك. تطلع لك بالمؤقت تحت الوقت، وبالشاشة الكبيرة وأنت تجري.</p>
+    <form id="hrForm" class="hz-form" novalidate>
+      <label>عمرك<input name="age" type="number" inputmode="numeric" min="10" max="90" dir="ltr" value="${val(hr.age)}" placeholder="30"></label>
+      <label>أقصى نبض <small class="muted">(اختياري)</small><input name="max" type="number" inputmode="numeric" min="120" max="230" dir="ltr" value="${val(hr.max)}"></label>
+      <label>نبض الراحة <small class="muted">(اختياري)</small><input name="rest" type="number" inputmode="numeric" min="30" max="100" dir="ltr" value="${val(hr.rest)}"></label>
+      <p class="err" id="hrErr" role="alert"></p>
+      <button class="btn" type="submit">احسب واحفظ ❤️</button>
+    </form>
+    ${z ? `<p style="font-weight:800">أقصى نبض: <b dir="ltr">${z.max}</b> ${z.own ? '(رقمك)' : '(محسوب من عمرك)'}${z.rest ? ` · محسوبة على نبض الراحة <b dir="ltr">${z.rest}</b>` : ''}</p>
+    <div class="hz-list">${z.zones.map((r, i) => `<div class="hz-row hz-z${r.n}"><b>Z${r.n}</b><span>${HZ[i][0]}<small>${HZ[i][1]}</small></span><span class="bpm" dir="ltr">${r.lo}–${r.hi}</span></div>`).join('')}</div>
+    <p class="muted" style="font-size:13px">بالمؤقت: العتبة (انترفال 5 دقايق أو أطول) على Z4، والانترفال القوي الأقصر على Z5، والإحماء والراحة والتهدئة على Z1–2.</p>
+    <a class="btn ghost" href="#/timer">⏱️ روح للمؤقت</a>` : ''}
+    <p class="muted" style="font-size:12px">نحسب أقصى نبض من عمرك بمعادلة تاناكا (<span dir="ltr">208 − 0.7 × age</span>). هذا تقدير. أقصى نبض حقيقي يختلف من شخص لشخص بـ ±10 نبضات أو أكثر، وأفضل شي تقيسه بنفسك. إذا عندك مشكلة بالقلب أو تاخذ دوا يأثر على النبض، استشر دكتورك قبل التمارين القوية.</p>
+  </div>`;
+}
+function bindHr() {
+  const f = $('#hrForm'); if (!f) return;
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    const n = (v) => (String(v).trim() === '' ? null : Math.round(Number(v)));
+    const hr = { age: n(d.age), max: n(d.max), rest: n(d.rest) };
+    const err = $('#hrErr');
+    if (hr.age !== null && (hr.age < 10 || hr.age > 90)) { err.textContent = 'العمر لازم يكون بين 10 و90'; return; }
+    if (hr.max !== null && (hr.max < 120 || hr.max > 230)) { err.textContent = 'أقصى نبض لازم يكون بين 120 و230'; return; }
+    if (hr.rest !== null && (hr.rest < 30 || hr.rest > 100)) { err.textContent = 'نبض الراحة لازم يكون بين 30 و100'; return; }
+    if (!WFTimer.zones(hr)) { err.textContent = 'حط عمرك أو أقصى نبض عندك'; return; }
+    store.set('hr', hr);
+    toast('انحفظت نطاقاتك ✅');
+    render();
+  });
+}
+
 function notFound() { return `${back('#/', 'الرئيسية')}<h1>ما لقينا الصفحة 🤔</h1>`; }
 
 /* ---------- router ---------- */
@@ -221,6 +271,7 @@ async function render() {
   document.querySelectorAll('.tabs a').forEach((a) => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   window.scrollTo(0, 0);
   if (key === 'join') bindJoin(q);
+  if (key === 'log') bindHr();
   // refresh the seat counter in the background
   if ((key === 'home' || key === 'me') && !member && !seats) loadSeats().then(() => { if (seats) document.querySelectorAll('.seats').forEach((el) => (el.outerHTML = seatsBlock())); });
 }
