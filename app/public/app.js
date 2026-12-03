@@ -84,7 +84,7 @@ const views = {
     <section class="sec"><div class="sec-h"><h2>آخر المنشورات</h2></div><div class="row">${C.posts.map(postCard).join('')}</div></section>
     <section class="sec"><div class="sec-h"><h2>وصفات بروتين</h2></div><div class="list">${C.recipes.map(recipeItem).join('')}</div></section>
     <section class="sec"><div class="sec-h"><h2>الهدايا 🎁</h2><a href="#/gifts">الكل ←</a></div><div class="list">${C.gifts.slice(1, 4).map(giftItem).join('')}</div></section>
-    <section class="sec"><a class="card item c-cardio" href="#/timer" style="text-decoration:none"><span class="emo">⏱️</span><div><h3>مؤقت الجري للمشاية</h3><p class="muted" style="font-size:14px">انترفال بروحك أو مع ربعك، وكل الجوالات تصفّر بنفس اللحظة.</p></div><span>←</span></a></section>
+    <section class="sec"><a class="card item c-cardio" href="#/timer" style="text-decoration:none"><span class="emo">⏱️</span><div><h3>مؤقِّت الجري للمشاية</h3><p class="muted" style="font-size:14px">انترفال بروحك أو مع ربعك، وكل الجوالات تصفّر بنفس اللحظة.</p></div><span>←</span></a></section>
     <section class="sec"><a class="card item" href="#/log" style="text-decoration:none"><span class="emo">📝</span><div><h3>سجّل أكلك وتمرينك</h3><p class="muted" style="font-size:14px">السعرات والبروتين والجري بمكان واحد. قريباً، ومجاناً لأول 1000.</p></div><span>←</span></a></section>`;
   },
 

@@ -8,12 +8,12 @@ window.WFTimer = (() => {
   /* ---------- text ---------- */
   const T = {
     ar: {
-      title: 'مؤقت الجري ⏱️', sub: 'انترفال على المشاية بروحك أو مع ربعك. كل الجوالات تصفّر بنفس اللحظة.',
+      title: 'مؤقِّت الجري ⏱️', sub: 'انترفال على المشاية بروحك أو مع ربعك. كل الجوالات تصفّر بنفس اللحظة.',
       lang: 'English', mode: 'طريقة التمرين', solo: 'بروحي', group: 'مع ربعي',
       countdown: 'استعد', warmup: 'إحماء', work: 'جري', rest: 'راحة', cooldown: 'تهدئة', done: 'خلصت 🎉', ready: 'جاهز', paused: 'موقّف', waiting: 'ننتظر القائد يبدأ',
       start: '▶️ ابدأ', pause: '⏸️ وقّف', resume: '▶️ كمّل', again: '↺ من جديد', reset: 'إعادة',
       interval: 'الجولة', total: 'المدة كاملة', program: 'البرنامج', custom: '✏️ خاص', tabata: 'تاباتا', threshold: 'عتبة 4×6د', warmToggle: 'إحماء ١٠ دقايق قبل التمرين', customize: 'سوّ برنامجك',
-      fWork: 'جري (ثواني)', fRest: 'راحة (ثواني)', fReps: 'كم جولة', fCool: 'تهدئة (دقايق)', saveUse: 'احفظ واستخدمه', savedHere: 'برنامجك ينحفظ على هالجوال.',
+      fWork: 'جري (ثواني)', fRest: 'راحة (ثواني)', fReps: 'كم جولة', fCool: 'تهدئة (دقايق)', saveUse: 'احفظ واستخدمه', savedHere: 'برنامجك ينحفظ على هالجوال.', lockTitle: '🔒 للأعضاء بس', lockText: 'سوّ برنامجك الخاص واحفظه. التسجيل ببلاش وياخذ دقيقة.', lockBtn: 'سجّل ببلاش ⭐', doneTitle: 'عاش! خلصت التمرين 💪', doneText: 'سجّل ببلاش وسوّ برامجك الخاصة وافتح كل الهدايا.',
       resetToChange: 'اضغط «إعادة» عشان تغيّر البرنامج.', m: 'د', s: 'ث',
       create: 'سوّ جلسة وأنت القائد', or: 'أو', joinLabel: 'عندك كود من صاحبك؟', join: 'ادخل',
       code: 'كود الجلسة', share: 'أرسل', leader: 'أنت القائد 👑 تبدأ وتوقّف للكل.', follower: 'تتبع القائد. الوقت يمشي لحاله.',
@@ -30,7 +30,7 @@ window.WFTimer = (() => {
       countdown: 'Get ready', warmup: 'Warm-up', work: 'Run', rest: 'Rest', cooldown: 'Cool-down', done: 'Done 🎉', ready: 'Ready', paused: 'Paused', waiting: 'Waiting for the leader',
       start: '▶️ Start', pause: '⏸️ Pause', resume: '▶️ Resume', again: '↺ Again', reset: 'Reset',
       interval: 'Interval', total: 'Total', program: 'Workout', custom: '✏️ Custom', tabata: 'Tabata', threshold: 'Threshold 4×6m', warmToggle: '10 min warm-up first', customize: 'Make your own',
-      fWork: 'Run (sec)', fRest: 'Rest (sec)', fReps: 'Intervals', fCool: 'Cool-down (min)', saveUse: 'Save and use', savedHere: 'Your workout is saved on this phone.',
+      fWork: 'Run (sec)', fRest: 'Rest (sec)', fReps: 'Intervals', fCool: 'Cool-down (min)', saveUse: 'Save and use', savedHere: 'Your workout is saved on this phone.', lockTitle: '🔒 Members only', lockText: 'Build and save your own workout. Signing up is free and takes a minute.', lockBtn: 'Sign up free ⭐', doneTitle: 'Well done! Workout finished 💪', doneText: 'Sign up free to build your own workouts and unlock all gifts.',
       resetToChange: 'Press Reset to change the workout.', m: 'm', s: 's',
       create: 'Start a session as leader', or: 'or', joinLabel: 'Got a code from a friend?', join: 'Join',
       code: 'Session code', share: 'Send', leader: 'You are the leader 👑 You start and pause for everyone.', follower: 'Following the leader. The clock runs by itself.',
@@ -59,12 +59,15 @@ window.WFTimer = (() => {
   const save = () => { try { localStorage.setItem(LS, JSON.stringify(P)); } catch {} };
   const tr = (k) => T[P.lang][k] ?? T.en[k] ?? k;
   const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Signed-up visitors (app.js keeps them in `member`) can build their own workouts.
+  const isMember = () => typeof member !== 'undefined' && !!member;
+  const joinLink = '#/join?next=' + encodeURIComponent('/timer');
   const say = (msg) => (typeof toast === 'function' ? toast(msg) : alert(msg));
 
   /* ---------- workouts ---------- */
   // Built-in workouts. Warm-up is added from the 10-minute switch.
   const PRESETS = {
-    threshold: { work: 360, rest: 60, reps: 4, cooldown: 300, name: 'threshold' },
+    threshold: { work: 360, rest: 120, reps: 4, cooldown: 300, name: 'threshold' },
     '1-1': { work: 60, rest: 60, reps: 10, cooldown: 300 },
     '4x4': { work: 240, rest: 180, reps: 4, cooldown: 300 },
     '90-60': { work: 90, rest: 60, reps: 8, cooldown: 300 },
@@ -108,7 +111,11 @@ window.WFTimer = (() => {
   }
 
   /* ---------- state ---------- */
-  const fresh = () => ({ state: 'idle', startedAt: 0, pausedMs: 0, program: progOf(P.preset) });
+  const fresh = () => {
+    // app.js loads after this file, so `member` is only known once the page runs.
+    if (P.preset === CUSTOM && typeof member !== 'undefined' && !member) P.preset = 'threshold';
+    return { state: 'idle', startedAt: 0, pausedMs: 0, program: progOf(P.preset) };
+  };
   let S = fresh();
   let role = null;          // null = solo, 'leader' or 'follower'
   let mode = P.group ? 'group' : 'solo';
@@ -254,6 +261,7 @@ window.WFTimer = (() => {
   }
   async function setProgram(k, custom) {
     if (role === 'follower' || S.state !== 'idle') return;
+    if (k === CUSTOM && !isMember()) { location.hash = joinLink; return; }
     P.preset = k;
     if (custom) { const c = clean(custom); P.custom = { work: c.work, rest: c.rest, reps: c.reps, cooldown: c.cooldown }; }
     save();
@@ -275,7 +283,7 @@ window.WFTimer = (() => {
     root.lang = P.lang;
     const idle = S.state === 'idle', follower = role === 'follower';
     const c = clean(P.custom);
-    const chips = [...Object.entries(PRESETS).map(([k, p]) => [k, label(p)]), [CUSTOM, tr('custom')]].map(([k, l]) =>
+    const chips = [...Object.entries(PRESETS).map(([k, p]) => [k, label(p)]), [CUSTOM, tr('custom') + (isMember() ? '' : ' 🔒')]].map(([k, l]) =>
       `<button class="chip" data-tm="preset" data-v="${k}" aria-pressed="${P.preset === k && same(progOf(k), S.program)}" ${idle ? '' : 'disabled'}><span dir="auto">${e(l)}</span></button>`).join('');
 
     root.innerHTML = `
@@ -302,6 +310,7 @@ window.WFTimer = (() => {
       <div class="tm-rep" id="tmRep"></div>
       <div class="tm-bar"><i id="tmBar"></i></div>
     </div>
+    <div class="card tm-lock" id="tmDone" hidden><h3>${tr('doneTitle')}</h3><p class="muted">${tr('doneText')}</p><a class="btn" href="${joinLink}">${tr('lockBtn')}</a></div>
     ${follower ? `<p class="tm-note">${tr('followNote')}</p>` : `<div class="tm-ctrl">
       <button class="btn" id="tmToggle" data-tm="toggle">${tr('start')}</button>
       <button class="btn ghost" data-tm="reset" ${idle ? 'disabled' : ''}>${tr('reset')}</button></div>`}
@@ -315,7 +324,7 @@ window.WFTimer = (() => {
       <label class="check tm-warm"><input type="checkbox" id="tmWarm" ${P.warm ? 'checked' : ''} ${idle ? '' : 'disabled'}><span>🔥 ${tr('warmToggle')}</span></label>
       <div class="chips">${chips}</div>
       ${idle ? '' : `<p class="muted tm-hint">${tr('resetToChange')}</p>`}
-      <details class="card tm-custom" ${P.preset === CUSTOM ? 'open' : ''}><summary>${tr('customize')}</summary>
+      ${isMember() ? `<details class="card tm-custom" ${P.preset === CUSTOM ? 'open' : ''}><summary>${tr('customize')}</summary>
         <form id="tmCustom" novalidate><div class="tm-grid">
           <label>${tr('fWork')}<input name="wk" type="number" inputmode="numeric" min="5" max="3600" value="${c.work}" dir="ltr"></label>
           <label>${tr('fRest')}<input name="rs" type="number" inputmode="numeric" min="0" max="3600" value="${c.rest}" dir="ltr"></label>
@@ -323,7 +332,7 @@ window.WFTimer = (() => {
           <label>${tr('fCool')}<input name="cd" type="number" inputmode="numeric" min="0" max="30" value="${Math.round(c.cooldown / 60)}" dir="ltr"></label>
         </div><button class="btn" type="submit" ${idle ? '' : 'disabled'}>${tr('saveUse')}</button>
         <p class="muted tm-hint">${tr('savedHere')}</p></form>
-      </details></section>`}`;
+      </details>` : `<div class="card tm-lock"><h3>${tr('lockTitle')}</h3><p class="muted">${tr('lockText')}</p><a class="btn" href="${joinLink}">${tr('lockBtn')}</a></div>`}</section>`}`;
     tick();
   }
 
@@ -348,6 +357,8 @@ window.WFTimer = (() => {
     if (face.className !== cls) face.className = cls;
     set('#tmToggle', S.state === 'running' ? (done ? tr('again') : tr('pause')) : S.state === 'paused' ? tr('resume') : tr('start'));
     if (role) set('#tmSync', Date.now() - lastSync > 6000 ? tr('offline') : tr('synced'));
+    const dn = $('#tmDone');
+    if (dn) dn.hidden = !(done && !isMember());
     const un = $('#tmUnlock');
     if (un) un.hidden = !(role === 'follower' && !P.muted && !(ac && ac.state === 'running'));
   }
@@ -394,6 +405,7 @@ window.WFTimer = (() => {
     mount(q) {
       mounted = true;
       clearInterval(tickT);
+      if (!role && S.state === 'idle') S = fresh();
       const join = (q && q.get('join')) || '';
       if (join && (!P.group || P.group.code !== join.replace(/\D/g, ''))) {
         mode = 'group'; renderPanel(); joinGroup(join, false);
