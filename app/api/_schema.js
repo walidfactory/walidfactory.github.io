@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS members (
   free_until  DATE,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Settings that follow the member to a new phone: heart-rate zones, own workout.
+ALTER TABLE members ADD COLUMN IF NOT EXISTS prefs JSONB;
 
 -- Version 2 (logging, "Strava with calorie counting"). Created now so the
 -- shape is fixed; the app does not write to these yet.
