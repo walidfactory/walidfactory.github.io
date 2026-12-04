@@ -231,3 +231,7 @@ body.tm-noscroll{overflow:hidden}
 .hz-row .bpm{font-size:18px;font-weight:1000;font-variant-numeric:tabular-nums}
 .hz-row small{display:block;font-weight:700;opacity:.8;font-size:12px}
 .hz-z1{background:#E7F5FF;color:#1F2328}.hz-z2{background:#D3F9D8;color:#1F2328}.hz-z3{background:#FFF3BF;color:#1F2328}.hz-z4{background:#FFD8A8;color:#1F2328}.hz-z5{background:#FFC9C9;color:#1F2328}
+
+/* login */
+.login-hint{display:block;margin:14px 0 4px;text-decoration:none;font-weight:800;text-align:center;padding:14px}
+.login-hint b{text-decoration:underline}

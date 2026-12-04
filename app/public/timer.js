@@ -321,6 +321,7 @@ window.WFTimer = (() => {
     P.preset = k;
     if (custom) { const c = clean(custom); P.custom = { work: c.work, rest: c.rest, reps: c.reps, cooldown: c.cooldown }; }
     save();
+    if (custom && typeof syncPrefs === 'function') syncPrefs(); // keep it on the member's account
     S = { ...S, program: progOf(k) };
     renderPanel();
     if (role === 'leader') {
@@ -500,6 +501,14 @@ window.WFTimer = (() => {
   return {
     view: () => '<div class="tm" id="tm"></div>',
     zones: zonesFor, // used by the heart-rate page in app.js
+    customWorkout: () => clean(P.custom),
+    // A member who logs in on a new phone gets their own workout back.
+    setCustom(c) {
+      if (!c) return;
+      const x = clean(c);
+      P.custom = { work: x.work, rest: x.rest, reps: x.reps, cooldown: x.cooldown };
+      save();
+    },
     mount(q) {
       mounted = true;
       clearInterval(tickT);
