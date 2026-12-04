@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS members (
   free_until  DATE,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Settings that follow the member to a new phone: heart-rate zones, own workout.
+ALTER TABLE members ADD COLUMN IF NOT EXISTS prefs JSONB;
 
 -- Version 2 (logging, "Strava with calorie counting"). Created now so the
 -- shape is fixed; the app does not write to these yet.
@@ -46,4 +48,18 @@ CREATE TABLE IF NOT EXISTS workouts (
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS workouts_member_time ON workouts (member_id, started_at);
+
+-- Interval timer: shared sessions, so friends on treadmills beep at the same moment.
+-- No personal data. A session lives 12 hours after its last change, and
+-- api/timer.js deletes old ones when a new session is created.
+CREATE TABLE IF NOT EXISTS timer_sessions (
+  code        TEXT PRIMARY KEY,                -- 4 digits, shared with friends
+  token       TEXT NOT NULL,                   -- secret kept by the leader's phone
+  program     JSONB NOT NULL,                  -- { warmup, work, rest, reps, cooldown } in seconds
+  state       TEXT NOT NULL DEFAULT 'idle',    -- 'idle' | 'running' | 'paused'
+  started_at  BIGINT NOT NULL DEFAULT 0,       -- server ms when elapsed time was 0
+  paused_ms   BIGINT NOT NULL DEFAULT 0,       -- elapsed ms at the moment of pausing
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 `;

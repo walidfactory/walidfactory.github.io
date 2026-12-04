@@ -79,10 +79,12 @@ const views = {
       ${seatsBlock()}
       <a class="btn" href="#/join">احجز مقعدك المجاني ⭐</a>
     </section>`}
+    <section class="sec"><div class="sec-h"><h2>🆕 هدية آخر فيديو</h2><a href="#/gifts">كل الهدايا ←</a></div>${giftItem(C.gifts[0])}</section>
     <section class="sec"><div class="sec-h"><h2>نصيحة اليوم</h2><a href="#/tips">الكل ←</a></div>${tipCard(tip)}</section>
     <section class="sec"><div class="sec-h"><h2>آخر المنشورات</h2></div><div class="row">${C.posts.map(postCard).join('')}</div></section>
     <section class="sec"><div class="sec-h"><h2>وصفات بروتين</h2></div><div class="list">${C.recipes.map(recipeItem).join('')}</div></section>
-    <section class="sec"><div class="sec-h"><h2>الهدايا 🎁</h2><a href="#/gifts">الكل ←</a></div><div class="list">${C.gifts.slice(0, 3).map(giftItem).join('')}</div></section>
+    <section class="sec"><div class="sec-h"><h2>الهدايا 🎁</h2><a href="#/gifts">الكل ←</a></div><div class="list">${C.gifts.slice(1, 4).map(giftItem).join('')}</div></section>
+    <section class="sec"><a class="card item c-cardio" href="#/timer" style="text-decoration:none"><span class="emo">⏱️</span><div><h3>مؤقِّت الجري للمشاية</h3><p class="muted" style="font-size:14px">انترفال بروحك أو مع ربعك، وكل الجوالات تصفّر بنفس اللحظة.</p></div><span>←</span></a></section>
     <section class="sec"><a class="card item" href="#/log" style="text-decoration:none"><span class="emo">📝</span><div><h3>سجّل أكلك وتمرينك</h3><p class="muted" style="font-size:14px">السعرات والبروتين والجري بمكان واحد. قريباً، ومجاناً لأول 1000.</p></div><span>←</span></a></section>`;
   },
 
@@ -120,6 +122,7 @@ const views = {
     <h1 style="margin-top:8px">${esc(p.title)}</h1><p style="margin-top:8px">${esc(p.text)}</p>
     ${p.src ? `<p class="study">${esc(p.src)}</p>` : ''}
     <div class="actions">${saveBtn(p.id)}${shareBtn(p.title)}</div>
+    ${p.gift ? `<a class="btn" href="#/gift/${p.gift}" style="margin-top:12px">🎁 البرنامج كامل مع خطة 4 أسابيع</a>` : ''}
     <div class="pages">${imgs}</div></div>`;
   },
 
@@ -147,7 +150,7 @@ const views = {
     if (!member) {
       return `${back('#/gifts', 'الهدايا')}<h1>${g.emoji} ${esc(g.title)}</h1>
       <div class="pages"><img src="/gifts/img/${g.id}-1.jpg" alt="" style="filter:blur(10px);max-height:300px;object-fit:cover" width="810" height="1440"></div>
-      <div class="card" style="margin-top:-60px;position:relative;text-align:center"><h2>🔒 للأعضاء بس</h2><p class="muted" style="margin:6px 0 14px">التسجيل ببلاش وياخذ دقيقة، وبعدها كل الهدايا مفتوحة.</p><a class="btn" href="#/join?next=${encodeURIComponent('/gift/' + g.id)}">سجّل ببلاش</a></div>`;
+      <div class="card" style="margin-top:-60px;position:relative;text-align:center"><h2>🔒 للأعضاء بس</h2><p class="muted" style="margin:6px 0 14px">التسجيل ببلاش وياخذ دقيقة، وبعدها كل الهدايا مفتوحة.</p><a class="btn" href="#/join?next=${encodeURIComponent('/gift/' + g.id)}">سجّل ببلاش</a><a class="btn ghost" href="#/login?next=${encodeURIComponent('/gift/' + g.id)}" style="margin-top:8px">عندي عضوية، سجّل دخولي</a></div>`;
     }
     const imgs = Array.from({ length: g.pages }, (_, i) => `<img src="/gifts/img/${g.id}-${i + 1}.jpg" alt="${esc(g.title)}، صفحة ${i + 1}" width="810" height="1440" ${i ? 'loading="lazy"' : ''}>`).join('');
     return `${back('#/gifts', 'الهدايا')}<h1>${g.emoji} ${esc(g.title)}</h1>
@@ -156,8 +159,17 @@ const views = {
     <div class="pages">${imgs}</div>`;
   },
 
+  async timer() {
+    return WFTimer.view();
+  },
+
   async log() {
-    return `<div class="card soon" style="margin-top:12px"><div class="emo">📝</div><h1>سجّل أكلك وتمرينك</h1>
+    return `<h1 style="margin-top:8px">سجّل ❤️</h1>
+    ${member ? hrSection() : `<div class="card hz"><h2>🔒 نطاقات النبض للأعضاء</h2>
+      <p class="muted">احسب نطاقات نبضك من عمرك، وشوفها بالمؤقت وأنت تجري: العتبة، الانترفال القوي، والراحة.</p>
+      <a class="btn" href="#/join?next=${encodeURIComponent('/log')}">سجّل ببلاش وافتحها ⭐</a>
+      <a class="btn ghost" href="#/login?next=${encodeURIComponent('/log')}">عندي عضوية، سجّل دخولي</a></div>`}
+    <div class="card soon" style="margin-top:16px"><div class="emo">📝</div><h2>سجّل أكلك وتمرينك</h2>
     <p class="muted" style="margin-top:6px">قاعد نبنيه الحين. أول 1000 عضو ياخذونه ببلاش لسنة كاملة.</p>
     <ul><li>🍳 سجّل وجباتك وشوف السعرات والبروتين</li><li>🏃 سجّل الجري والمشي والحديد</li><li>🎯 هدف بروتين محسوب على وزنك</li><li>🔥 تحدي الشتاء: 7,000 خطوة باليوم</li></ul>
     ${member ? `<p style="margin-top:16px;font-weight:800">أنت مسجّل ✅ بنبلغك على إيميلك أول ما ينزل.</p>` : `<a class="btn" href="#/join" style="margin-top:16px">احجز مقعدك المجاني ⭐</a>`}</div>`;
@@ -167,11 +179,24 @@ const views = {
     const items = [...C.tips, ...C.posts, ...C.recipes].filter((x) => saved.has(x.id));
     const link = (x) => x.q ? tipCard(x) : x.items ? recipeItem(x) : `<a class="card item c-${x.cat}" href="#/post/${x.id}"><img src="/posts/${x.id}-1.jpg" alt="" loading="lazy"><h3>${esc(x.title)}</h3><span>←</span></a>`;
     return `<h1 style="margin-top:8px">حسابي</h1>
-    <div style="margin-top:14px">${member ? memberCard() : `<div class="hero" style="margin:0"><h2>ما سجّلت للحين</h2><p>سجّل ببلاش وخذ مقعد من أول 1000.</p>${seatsBlock()}<a class="btn" href="#/join">احجز مقعدك ⭐</a></div>`}</div>
+    <div style="margin-top:14px">${member ? memberCard() : `<div class="hero" style="margin:0"><h2>ما سجّلت للحين</h2><p>سجّل ببلاش وخذ مقعد من أول 1000.</p>${seatsBlock()}<a class="btn" href="#/join">احجز مقعدك ⭐</a><a class="btn ghost" href="#/login" style="margin-top:8px">عندي عضوية، سجّل دخولي</a></div>`}</div>
     <section class="sec"><div class="sec-h"><h2>🔖 محفوظاتك</h2></div>${items.length ? `<div class="list">${items.map(link).join('')}</div>` : `<p class="muted">اضغط «احفظ» على أي نصيحة أو وصفة وتلقاها هنا.</p>`}</section>
     <section class="sec"><button class="btn ghost" data-install>📲 ثبّت التطبيق على جوالك</button></section>
     ${member ? `<section class="sec"><button class="btn ghost" data-logout>تسجيل خروج من هالجهاز</button></section>` : ''}
     <p class="foot"><a href="/privacy.html">الخصوصية</a> · <a dir="ltr" href="https://www.tiktok.com/@walidfactory">@walidfactory</a></p>`;
+  },
+
+  async login(q) {
+    if (member) { location.hash = '#' + (q.get('next') || '/me'); return ''; }
+    const next = q.get('next') || '';
+    return `${back('#/', 'الرئيسية')}<h1>تسجيل الدخول</h1>
+    <p class="muted" style="margin-top:6px">عندك عضوية؟ اكتب الإيميل اللي سجّلت فيه وترجع لك عضويتك ونطاقات نبضك وبرنامجك الخاص.</p>
+    <form id="login" novalidate>
+      <label>إيميلك<input name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" required></label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" type="submit">دخول</button>
+    </form>
+    <p class="muted" style="margin-top:16px;text-align:center">ما عندك عضوية؟ <a href="#/join${next ? `?next=${encodeURIComponent(next)}` : ''}">سجّل ببلاش ⭐</a></p>`;
   },
 
   async join(q) {
@@ -181,6 +206,7 @@ const views = {
     return `${back('#/', 'الرئيسية')}<h1>${full ? 'سجّل بقائمة الانتظار' : 'احجز مقعدك <span class="mark">المجاني</span>'}</h1>
     <p class="muted" style="margin-top:6px">${full ? 'المقاعد المجانية خلصت، بس سجّل وبنبلغك أول.' : 'أول 1000 عضو: كل الهدايا الحين، وسجل الأكل والتمرين أول ما ينزل، ببلاش لسنة كاملة.'}</p>
     ${seatsBlock()}
+    <a class="card login-hint" href="#/login${q.get('next') ? `?next=${encodeURIComponent(q.get('next'))}` : ''}">👋 سجّلت قبل؟ <b>سجّل دخولك بالإيميل</b> ←</a>
     <form id="join" novalidate>
       <label>اسمك<input name="name" autocomplete="given-name" maxlength="60" required></label>
       <label>إيميلك<input name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" required></label>
@@ -196,6 +222,74 @@ const views = {
   },
 };
 
+/* ---------- member settings on the server ---------- */
+// Heart-rate zones and the own workout are kept with the membership, so they
+// come back when the member logs in on another phone.
+function applyPrefs(p) {
+  if (!p) return;
+  if (p.hr) store.set('hr', p.hr);
+  if (p.custom && window.WFTimer) WFTimer.setCustom(p.custom);
+}
+let syncT = null;
+function syncPrefs() {
+  if (!member || !member.email) return;
+  clearTimeout(syncT);
+  syncT = setTimeout(() => {
+    const prefs = { hr: store.get('hr', null), custom: WFTimer.customWorkout() };
+    fetch('/api/members', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'prefs', email: member.email, prefs }) }).catch(() => {});
+  }, 400);
+}
+// Ask the browser not to clear the app's data on its own.
+function keepData() { try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {} }
+if (member) keepData();
+
+/* ---------- heart-rate zones (members) ---------- */
+const HZ = [
+  ['خفيف جداً', 'إحماء وتهدئة'],
+  ['هادئ', 'جري سهل وأساس اللياقة'],
+  ['متوسط', 'جري ثابت'],
+  ['عتبة', 'تمرين العتبة مثل 4×6 دقايق'],
+  ['أقصى', 'انترفال قوي مثل 4×4 و30/30'],
+];
+function hrSection() {
+  const hr = store.get('hr', null) || {};
+  const z = WFTimer.zones(hr);
+  const val = (v) => (v ? esc(String(v)) : '');
+  return `<div class="card hz"><h2>نطاقات النبض</h2>
+    <p class="muted">حط عمرك ونحسب لك نطاقاتك. تطلع لك بالمؤقت تحت الوقت، وبالشاشة الكبيرة وأنت تجري.</p>
+    <form id="hrForm" class="hz-form" novalidate>
+      <label>عمرك<input name="age" type="number" inputmode="numeric" min="10" max="90" dir="ltr" value="${val(hr.age)}" placeholder="30"></label>
+      <label>أقصى نبض <small class="muted">(اختياري)</small><input name="max" type="number" inputmode="numeric" min="120" max="230" dir="ltr" value="${val(hr.max)}"></label>
+      <label>نبض الراحة <small class="muted">(اختياري)</small><input name="rest" type="number" inputmode="numeric" min="30" max="100" dir="ltr" value="${val(hr.rest)}"></label>
+      <p class="err" id="hrErr" role="alert"></p>
+      <button class="btn" type="submit">احسب واحفظ ❤️</button>
+    </form>
+    ${z ? `<p style="font-weight:800">أقصى نبض: <b dir="ltr">${z.max}</b> ${z.own ? '(رقمك)' : '(محسوب من عمرك)'}${z.rest ? ` · محسوبة على نبض الراحة <b dir="ltr">${z.rest}</b>` : ''}</p>
+    <div class="hz-list">${z.zones.map((r, i) => `<div class="hz-row hz-z${r.n}"><b>Z${r.n}</b><span>${HZ[i][0]}<small>${HZ[i][1]}</small></span><span class="bpm" dir="ltr">${r.lo}–${r.hi}</span></div>`).join('')}</div>
+    <p class="muted" style="font-size:13px">بالمؤقت: العتبة (انترفال 5 دقايق أو أطول) على Z4، والانترفال القوي الأقصر على Z5، والإحماء والراحة والتهدئة على Z1–2.</p>
+    <a class="btn ghost" href="#/timer">⏱️ روح للمؤقت</a>` : ''}
+    <p class="muted" style="font-size:12px">نحسب أقصى نبض من عمرك بمعادلة تاناكا (<span dir="ltr">208 − 0.7 × age</span>). هذا تقدير. أقصى نبض حقيقي يختلف من شخص لشخص بـ ±10 نبضات أو أكثر، وأفضل شي تقيسه بنفسك. إذا عندك مشكلة بالقلب أو تاخذ دوا يأثر على النبض، استشر دكتورك قبل التمارين القوية.</p>
+  </div>`;
+}
+function bindHr() {
+  const f = $('#hrForm'); if (!f) return;
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    const n = (v) => (String(v).trim() === '' ? null : Math.round(Number(v)));
+    const hr = { age: n(d.age), max: n(d.max), rest: n(d.rest) };
+    const err = $('#hrErr');
+    if (hr.age !== null && (hr.age < 10 || hr.age > 90)) { err.textContent = 'العمر لازم يكون بين 10 و90'; return; }
+    if (hr.max !== null && (hr.max < 120 || hr.max > 230)) { err.textContent = 'أقصى نبض لازم يكون بين 120 و230'; return; }
+    if (hr.rest !== null && (hr.rest < 30 || hr.rest > 100)) { err.textContent = 'نبض الراحة لازم يكون بين 30 و100'; return; }
+    if (!WFTimer.zones(hr)) { err.textContent = 'حط عمرك أو أقصى نبض عندك'; return; }
+    store.set('hr', hr);
+    syncPrefs();
+    toast('انحفظت نطاقاتك ✅');
+    render();
+  });
+}
+
 function notFound() { return `${back('#/', 'الرئيسية')}<h1>ما لقينا الصفحة 🤔</h1>`; }
 
 /* ---------- router ---------- */
@@ -206,12 +300,16 @@ async function render() {
   const [, name = '', id] = path.split('/');
   const key = name || 'home';
   const fn = views[key] || notFound;
+  if (key !== 'timer') WFTimer.unmount();
   await loadContent();
   view.innerHTML = await fn(q, id);
-  const tab = { tip: 'tips', post: 'home', recipe: 'home', gift: 'gifts', join: 'me' }[key] || key;
+  if (key === 'timer') WFTimer.mount(q);
+  const tab = { tip: 'tips', post: 'home', recipe: 'home', gift: 'gifts', join: 'me', login: 'me' }[key] || key;
   document.querySelectorAll('.tabs a').forEach((a) => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   window.scrollTo(0, 0);
   if (key === 'join') bindJoin(q);
+  if (key === 'login') bindLogin(q);
+  if (key === 'log') bindHr();
   // refresh the seat counter in the background
   if ((key === 'home' || key === 'me') && !member && !seats) loadSeats().then(() => { if (seats) document.querySelectorAll('.seats').forEach((el) => (el.outerHTML = seatsBlock())); });
 }
@@ -231,13 +329,46 @@ function bindJoin(q) {
       const r = await fetch('/api/members', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'server');
-      member = { name: d.name.trim(), email: d.email.trim().toLowerCase(), goal: d.goal, memberNo: j.memberNo, freeUntil: j.freeUntil };
+      member = { name: j.existing && j.name ? j.name : d.name.trim(), email: d.email.trim().toLowerCase(), goal: d.goal, memberNo: j.memberNo, freeUntil: j.freeUntil };
       store.set('member', member);
+      applyPrefs(j.prefs);
+      keepData();
       seats = null;
       toast(j.existing ? 'أهلاً فيك مرة ثانية 👋' : j.founding ? `مبروك! أنت العضو رقم ${j.memberNo} 🎉` : 'تم تسجيلك بالانتظار ✅');
       location.hash = '#' + (q.get('next') || '/me');
     } catch (ex) {
       err.textContent = ex.message === 'email' ? 'الإيميل مو صحيح، تأكد منه' : 'صار خطأ، جرّب مرة ثانية بعد شوي';
+      b.disabled = false; b.textContent = 'جرّب مرة ثانية';
+    }
+  });
+}
+
+function bindLogin(q) {
+  const f = $('#login'); if (!f) return;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('#err'); err.textContent = '';
+    const email = String(new FormData(f).get('email') || '').trim().toLowerCase();
+    if (!/^\S+@\S+\.\S{2,}$/.test(email)) return (err.textContent = 'الإيميل مو صحيح، تأكد منه');
+    const b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'لحظة...';
+    try {
+      const r = await fetch('/api/members', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'login', email }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 404) {
+        const next = q.get('next');
+        err.innerHTML = `ما لقينا عضوية بهالإيميل. <a href="#/join${next ? `?next=${encodeURIComponent(next)}` : ''}">سجّل ببلاش ⭐</a>`;
+        b.disabled = false; b.textContent = 'دخول';
+        return;
+      }
+      if (!r.ok) throw new Error(j.error || 'server');
+      member = { name: j.name, email, goal: j.goal, memberNo: j.memberNo, freeUntil: j.freeUntil };
+      store.set('member', member);
+      applyPrefs(j.prefs);
+      keepData();
+      toast(`أهلاً فيك من جديد يا ${j.name} 👋`);
+      location.hash = '#' + (q.get('next') || '/me');
+    } catch {
+      err.textContent = 'صار خطأ، جرّب مرة ثانية بعد شوي';
       b.disabled = false; b.textContent = 'جرّب مرة ثانية';
     }
   });
